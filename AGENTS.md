@@ -171,8 +171,8 @@ ruff format
 ## Branching Rules
 
 - Never push directly to `dev` or `main`.
-- Always create a feature branch named:
-  `openclaw/<timestamp>-<short-summary>`
+- Branch from `dev` as described in `CONTRIBUTING.md`: `<type>/<short-summary>`,
+  e.g. `feature/add-service-endpoint`, `fix/redis-timeout-handling`.
 - Always open a PR targeting `dev`.
 - Never merge PRs.
 - Never approve PRs.
