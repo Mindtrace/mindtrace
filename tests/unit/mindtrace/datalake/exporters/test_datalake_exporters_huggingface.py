@@ -315,6 +315,7 @@ def test_huggingface_classification_export_selects_idless_annotation_and_metadat
     tmp_path: Path,
     monkeypatch,
 ):
+    pytest.importorskip("datasets")
     from mindtrace.datalake.exporters import huggingface as huggingface_exporter
     from mindtrace.datalake.types import AnnotationRecord
 
@@ -429,57 +430,6 @@ def test_huggingface_classification_export_requires_one_selected_annotation(
                 "task": "classification",
                 "annotation_attributes": {"field": "target"},
                 "class_names": ["healthy"],
-            },
-        )
-
-
-@pytest.mark.parametrize(
-    ("metadata", "expected_error"),
-    [({}, "is missing it"), ({"subject_id": 123}, "must match dtype 'string'")],
-)
-def test_huggingface_classification_export_validates_required_metadata_keys(
-    tmp_path: Path,
-    monkeypatch,
-    metadata: dict,
-    expected_error: str,
-):
-    from mindtrace.datalake.exporters import huggingface as huggingface_exporter
-    from mindtrace.datalake.types import AnnotationRecord
-
-    monkeypatch.setattr(
-        huggingface_exporter.importlib,
-        "import_module",
-        lambda name: _fake_datasets_module(),
-    )
-    dataset = ExportableDataset(
-        name="metadata-validation",
-        metadata={"task_type": "classification"},
-        items=[
-            ExportableItem(
-                assets={"image": sample_asset()},
-                primary_role="image",
-                metadata=metadata,
-                payloads={"image": png_bytes()},
-                annotations=[
-                    AnnotationRecord(
-                        annotation_id="classification-1",
-                        kind="classification",
-                        label="healthy",
-                        source={"type": "human", "name": "pytest"},
-                    )
-                ],
-            )
-        ],
-    )
-
-    with pytest.raises(ValueError, match=expected_error):
-        export_dataset_as_huggingface(
-            dataset,
-            destination=tmp_path / "invalid-metadata",
-            options={
-                "task": "classification",
-                "class_names": ["healthy"],
-                "metadata_keys": {"subject_id": "string"},
             },
         )
 

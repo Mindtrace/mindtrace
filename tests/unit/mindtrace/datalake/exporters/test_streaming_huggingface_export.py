@@ -131,6 +131,7 @@ class _PagedLoader:
 
 @pytest.mark.asyncio
 async def test_streaming_classification_export_pages_rows_and_reports_progress(tmp_path: Path, monkeypatch):
+    pytest.importorskip("datasets")
     from mindtrace.datalake.exporters import huggingface as exporter
 
     monkeypatch.setattr(exporter.importlib, "import_module", lambda _name: _fake_datasets_module())

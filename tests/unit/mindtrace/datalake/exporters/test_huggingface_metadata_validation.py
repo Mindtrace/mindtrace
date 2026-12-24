@@ -3,7 +3,6 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import datasets
 import numpy as np
 import pytest
 from export_test_utils import sample_asset
@@ -11,6 +10,8 @@ from export_test_utils import sample_asset
 from mindtrace.datalake.exporters.huggingface import _project_metadata_keys, export_dataset_as_huggingface
 from mindtrace.datalake.exporters.types import ExportableDataset, ExportableItem
 from mindtrace.datalake.types import AnnotationRecord
+
+datasets = pytest.importorskip("datasets")
 
 
 def _item(metadata):
