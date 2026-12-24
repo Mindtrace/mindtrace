@@ -190,6 +190,7 @@ class MindtraceAgent(AbstractMindtraceAgent[AgentDepsT, OutputDataT]):
                     model_settings=model_settings,
                     tool_definitions=tool_definitions,
                     model_name=model_name,
+                    model_system=getattr(self.model, "system", None),
                     step=iteration,
                 )
                 try:
@@ -352,6 +353,7 @@ class MindtraceAgent(AbstractMindtraceAgent[AgentDepsT, OutputDataT]):
                     model_settings=model_settings,
                     tool_definitions=tool_definitions,
                     model_name=model_name,
+                    model_system=getattr(self.model, "system", None),
                     step=iteration,
                 )
                 parts_by_index: dict[int, TextPart | ToolCallPart] = {}
@@ -534,6 +536,7 @@ class MindtraceAgent(AbstractMindtraceAgent[AgentDepsT, OutputDataT]):
                         model_settings=model_settings,
                         tool_definitions=tool_definitions,
                         model_name=model_name,
+                        model_system=getattr(self.model, "system", None),
                         step=iterations_run,
                     )
                     try:

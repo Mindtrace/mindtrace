@@ -442,3 +442,30 @@ async def test_fail_open_when_langfuse_client_raises(monkeypatch):
     agent = MindtraceAgent(model=FakeModel(responses=[ModelResponse(text="still works")]), instrument=True)
 
     assert await agent.run("hi") == "still works"
+
+
+@pytest.mark.parametrize("system", ["openai", "ollama", "gemini"])
+def test_usage_details_subtracts_cached_tokens_for_openai_compatible(system):
+    from mindtrace.agents.tracing.langfuse import _usage_details
+
+    details = _usage_details(
+        Usage(input_tokens=88, output_tokens=60, cache_read_tokens=82),
+        model_system=system,
+    )
+    assert details == {"input": 6, "output": 60, "cache_read_input_tokens": 82}
+
+
+def test_usage_details_keeps_anthropic_input_tokens_and_guards_underflow():
+    from mindtrace.agents.tracing.langfuse import _usage_details
+
+    anthropic = _usage_details(
+        Usage(input_tokens=88, output_tokens=60, cache_read_tokens=82),
+        model_system="anthropic",
+    )
+    assert anthropic == {"input": 88, "output": 60, "cache_read_input_tokens": 82}
+
+    underflow = _usage_details(
+        Usage(input_tokens=10, output_tokens=5, cache_read_tokens=20),
+        model_system="ollama",
+    )
+    assert underflow == {"input": 10, "output": 5, "cache_read_input_tokens": 20}

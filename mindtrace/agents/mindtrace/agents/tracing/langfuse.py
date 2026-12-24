@@ -142,7 +142,10 @@ def _serialize_tools(tool_definitions: Sequence[Any] | None) -> list[dict[str, A
     return tools
 
 
-def _usage_details(usage: Any) -> dict[str, int] | None:
+_CACHE_INCLUSIVE_SYSTEMS = frozenset({"openai", "ollama", "gemini"})
+
+
+def _usage_details(usage: Any, *, model_system: str | None = None) -> dict[str, int] | None:
     if usage is None:
         return None
     details: dict[str, int] = {}
@@ -155,6 +158,15 @@ def _usage_details(usage: Any) -> dict[str, int] | None:
         val = getattr(usage, src, None)
         if val is not None:
             details[dst] = int(val)
+    if (
+        model_system in _CACHE_INCLUSIVE_SYSTEMS
+        and "input" in details
+        and "cache_read_input_tokens" in details
+        and details["input"] >= details["cache_read_input_tokens"]
+    ):
+        # OpenAI-compatible APIs include cached tokens in prompt_tokens, whereas
+        # Langfuse sums `input` + `cache_read_input_tokens`.
+        details["input"] -= details["cache_read_input_tokens"]
     return details or None
 
 
@@ -222,8 +234,9 @@ class _LangfuseRunSpan:
 class _LangfuseGenerationSpan:
     """Handle for a single LLM call (``generation`` observation)."""
 
-    def __init__(self, span: Any) -> None:
+    def __init__(self, span: Any, *, model_system: str | None = None) -> None:
         self._span = span
+        self._model_system = model_system
         self._completion_start_time: datetime | None = None
         self._ended = False
 
@@ -265,7 +278,7 @@ class _LangfuseGenerationSpan:
                 kwargs["output"] = output
             if self._completion_start_time is not None:
                 kwargs["completion_start_time"] = self._completion_start_time
-            usage_details = _usage_details(usage)
+            usage_details = _usage_details(usage, model_system=self._model_system)
             if usage_details:
                 kwargs["usage_details"] = usage_details
             meta: dict[str, Any] = {}
@@ -375,6 +388,7 @@ class LangfuseTracer:
         model_settings: dict[str, Any] | None = None,
         tool_definitions: Sequence[Any] | None = None,
         model_name: str | None = None,
+        model_system: str | None = None,
         step: int = 1,
     ) -> Any:
         if not is_enabled():
@@ -395,7 +409,7 @@ class LangfuseTracer:
                 model_parameters=model_settings or None,
                 metadata={"step": step},
             )
-            return _LangfuseGenerationSpan(span)
+            return _LangfuseGenerationSpan(span, model_system=model_system)
         except Exception:  # noqa: BLE001
             logger.warning("langfuse_generation_start_failed", exc_info=True)
             return _NOOP_SPAN
