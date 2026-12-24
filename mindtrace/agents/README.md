@@ -549,6 +549,29 @@ If you do not want to manage the event loop directly, use `run_sync()`:
 result = agent.run_sync("What is the capital of France?")
 ```
 
+## Observability (Langfuse)
+
+Install the optional `langfuse` extra to enable provider-agnostic tracing inside `MindtraceAgent` (`run()`, `run_stream_events()`, and `iter()`):
+
+```bash
+pip install 'mindtrace-agents[langfuse]'
+```
+
+Pass `instrument=True` (or `instrument="langfuse"`) and configure Langfuse env vars (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`):
+
+```python
+from mindtrace.agents import MindtraceAgent
+
+agent = MindtraceAgent(
+    model=model,
+    tools=[...],
+    name="my_agent",
+    instrument=True,
+)
+```
+
+Tracing is fail-open and lazily imported (zero `langfuse` imports when `instrument=False`). For a full local Docker Compose setup and runnable streaming demo, see [`samples/agents/langfuse/`](../../samples/agents/langfuse/README.md).
+
 ## Logging and Config
 
 Agents, models, and providers inherit from Mindtrace base classes and automatically receive:
