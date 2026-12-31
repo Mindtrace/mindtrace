@@ -28,6 +28,7 @@ jobs:
 
       - name: Publish to PyPI
         env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
-          UV_PUBLISH_CHECK_URL: https://pypi.org/simple/
-        run: uv publish dist/mindtrace*
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        # Rebuilt files never match PyPI's hashes, so skip by filename to let partial publishes resume.
+        run: uvx twine upload --skip-existing dist/mindtrace*
